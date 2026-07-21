@@ -20,7 +20,7 @@
 | **Google Trends** | 검색 관심도 추세(Step 5) | browsermcp 필수 + **screenshot**(snapshot 불가, JS 렌더링) | curl/WebFetch는 즉시 HTTP 429. browsermcp + 구글 로그인 세션이면 차단 없이 정상 로드. 절대 검색량 아닌 상대 지수(0~100). 롱테일 문구는 데이터 희소·잡음 가능 |
 | **Crunchbase** | 인접시장 투자(Step 3), 경쟁사 펀딩(Step 4-나) | browsermcp, **로그인 불필요** | 회사 프로필 정상 로드. Growth/Heat Score·펀딩 라운드 수·리드투자자·투자자 수·경쟁사명(FAQ)까지 보임. 정확한 $금액·날짜·설립일은 흐림 처리(Pro 전용) → "미측정(Pro 전용)" 표기. `news.crunchbase.com`(기사)은 완전 무료지만 대형 트렌드 위주만 다룸 |
 | **SpyFu** | 경쟁사 광고비 추세(Step 4-나) | browsermcp, **로그인 불필요** | 도메인 개요 페이지 완전 정상 로드. Est. Monthly PPC Clicks·Ad Budget·유기/유료 경쟁사·CPC까지 무료로 보임. curl은 빈 SPA 껍데기만 반환 |
-| **G2.com** | 유료 리뷰 수(Step 3), 경쟁 비교(Step 4-가) | browsermcp, **세션당 1회 사람이 캡차 통과 필요** | DataDome 슬라이더 캡차가 뜸 → 사용자에게 통과 요청(규칙 2·7). **한 번 풀면 이후 같은 세션의 모든 제품 페이지가 캡차 없이 열림**(실측: Slack→Notion 확인) |
+| **G2.com** | 유료 리뷰 수(Step 3), 경쟁 비교(Step 4-가) | browsermcp, **세션당 1회 사람이 캡차 통과 필요** | DataDome 슬라이더 캡차가 뜸 → **절대 스스로 풀지 말고(규칙 14)** 사용자에게 통과 요청(규칙 2·7·14). **한 번 풀면 이후 같은 세션의 모든 제품 페이지가 캡차 없이 열림**(실측: Slack→Notion 확인) |
 | **AlternativeTo.net** | 경쟁 제품 목록(Step 4-가) | browsermcp 또는 WebFetch 둘 다 가능 | browsermcp로 차단 없이 정상 로드 확인. curl은 Cloudflare 403 |
 | **Capterra** | 리뷰·가격·경쟁 비교(Step 4-가) | browsermcp, **단 사이트 내 검색(`/search`)은 절대 금지** | 제품 URL을 알면(WebSearch로 먼저 확보) browsermcp로 정상 로드. `/search`를 자동화로 건드리면 **세션 전체가 도메인 차원에서 하드 블록**(robots.txt에도 `Disallow: /search` 명시) |
 | **Product Hunt** | 최근 출시 확인(Step 4-가) | WebFetch 우선(안정적) → browsermcp는 요청별 간헐적 차단(재현성 낮음) | curl은 항상 403. WebFetch가 가장 안정적 |
@@ -42,7 +42,7 @@
 ## 세션 내 운영 규칙
 
 1. **브라우저 작업은 파이프라인 전체에서 순차로만.** 여러 아이디어를 동시에 검증 중이어도, 브라우저 도구를 쓰는 서브 에이전트를 동시에 여러 개 띄우지 않는다 — 탭이 서로 간섭해 결과가 오염된다(실측: 서로 다른 조사가 동시에 브라우저를 열자 페이지 ID가 예측 불가하게 바뀜).
-2. **G2 캡차는 파이프라인 초반에 한 번만 처리한다.** 여러 경쟁사를 조회할 계획이면, 첫 G2 접근 시점에 사용자에게 캡차 통과를 요청하고, 이후로는 재요청 없이 진행한다.
+2. **G2 캡차는 파이프라인 초반에 한 번만 처리한다.** 여러 경쟁사를 조회할 계획이면, 첫 G2 접근 시점에 **절대 스스로 풀려고 시도하지 않고(규칙 14, NON-NEGOTIABLE)** 사용자에게 캡차 통과를 요청하고, 이후로는 재요청 없이 진행한다.
 3. **Capterra 검색창은 어떤 이유로도 자동화로 건드리지 않는다.** 정확한 제품 URL이 필요하면 WebSearch로 `"capterra [제품명]"` 검색해 URL을 얻는다.
 4. **Crunchbase·SpyFu 다중 도메인 조회 시 자연스러운 간격을 둔다.** 짧은 시간에 연속 조회하면 anti-scraping 위험이 있다(SpyFu는 URL 이름 자체가 "pretty-please-slow-the-scraping"인 차단 페이지를 가짐).
 5. **막히면 조용히 넘어가지 않는다(규칙 2).** browsermcp로도 안 되면 사용자에게 상황을 그대로 보고하고 결정을 기다린다.
